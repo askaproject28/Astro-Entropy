@@ -3,210 +3,459 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generator 4D Kosmik & Kalkulator</title>
+  <title>Astro Entropy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #121212;
-      --card: #1e1c15;
-      --row: #2b2618;
-      --border: #4a4128;
-      --gold: #f5c518;
-      --red: #c9302c;
-      --green: #2ea043;
-      --text: #f3f3f3;
-      --muted: #a69f8a;
+      --bg-deep: #070b14;
+      --card-bg: rgba(17, 24, 39, 0.72);
+      --row-bg: rgba(23, 32, 51, 0.65);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(99, 102, 241, 0.35);
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #34d399;
+      --warn: #f87171;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
     body {
-      margin: 0; padding: 12px;
-      background: var(--bg); color: var(--text);
-      display: flex; justify-content: center;
+      margin: 0;
+      padding: 18px 14px 32px;
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.08), transparent 50%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
     }
-    .app { width: 100%; max-width: 480px; }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+    }
+
     header {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-    h1 { margin: 0 0 6px; font-size: 17px; color: var(--gold); }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #e0f2fe 0%, var(--accent-1) 45%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-1);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      box-shadow: 0 0 8px var(--accent-1);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .clock {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
     .telemetry {
-      font-size: 11px; color: var(--muted);
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px;
-      margin-top: 6px; padding-top: 6px; border-top: 1px solid #332e1e;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
-    .telemetry b { color: var(--text); }
-    .controls {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+
+    .tel-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
     }
-    button {
-      border: none; border-radius: 8px; padding: 10px 12px;
-      font-weight: 700; font-size: 13px; cursor: pointer;
+
+    .tel-label {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
     }
-    .btn-cosmic { background: var(--gold); color: #111; }
-    .btn-random { background: #3b3523; color: var(--text); border: 1px solid var(--border); }
-    .btn-copy { background: var(--green); color: #fff; }
-    .btn-reset { background: #555; color: #fff; }
+
+    .tel-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .opt-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; color: var(--muted); margin-bottom: 10px;
-      padding: 6px 10px; background: var(--card); border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
     }
-    .opt-bar label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
-    .grid-head, .row-item {
-      display: grid; grid-template-columns: 24px 1.2fr 1fr 1fr 1fr;
-      gap: 6px; align-items: center;
+
+    .opt-bar label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
     }
-    .grid-head {
-      padding: 8px; background: var(--card); border-radius: 8px 8px 0 0;
-      border: 1px solid var(--border); border-bottom: none;
-      font-size: 11px; color: var(--muted); text-align: center;
+
+    .opt-bar input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-2);
+      cursor: pointer;
     }
-    .grid-head input {
-      width: 100%; padding: 6px 4px; border-radius: 5px; border: 1px solid var(--border);
-      background: #fff; color: #111; text-align: center; font-weight: 700; font-size: 12px;
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
+
+    .status-ok {
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .status-warn {
+      color: var(--warn);
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+
     .rows {
-      border: 1px solid var(--border); border-radius: 0 0 8px 8px;
-      overflow: hidden; margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .row-wrap {
-      background: var(--row); padding: 7px 8px; border-bottom: 1px solid #3a3320;
+
+    .row-card {
+      display: grid;
+      grid-template-columns: 28px 1fr 96px;
+      align-items: center;
+      gap: 10px;
+      background: var(--row-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
-    .row-wrap:last-child { border-bottom: none; }
-    .row-num { font-size: 12px; color: var(--muted); text-align: center; font-weight: 600; }
-    .row-item input {
-      width: 100%; padding: 8px 4px; border-radius: 6px; border: 2px solid transparent;
-      background: #fff; color: #111; font-weight: 700; font-size: 14px; text-align: center;
+
+    .row-card:focus-within {
+      border-color: var(--border-glow);
     }
-    .row-item input.dup { border-color: #ff4d4f; background: #ffe6e6; }
-    .cosmic-note {
-      font-size: 10.5px; color: var(--muted); margin-top: 4px; padding-left: 30px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+    .row-card.dup-card {
+      border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(127, 29, 29, 0.22);
     }
-    .summary {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 10px;
+
+    .row-idx {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .sum-row {
-      display: flex; justify-content: space-between; margin-bottom: 5px;
+
+    .row-meta {
+      min-width: 0;
     }
-    .sum-row:last-child { margin-bottom: 0; }
-    .sum-total {
-      border-top: 1px solid var(--border); padding-top: 6px; margin-top: 6px;
-      font-weight: 700; font-size: 15px; color: var(--gold);
+
+    .row-source {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .badge-ok { color: #4ade80; font-weight: 700; }
-    .badge-warn { color: #ff6b6b; font-weight: 700; }
-    .actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+
+    .row-detail {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .backup-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(7, 11, 20, 0.78);
+      color: #e0f2fe;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .num-input.dup {
+      border-color: var(--warn);
+      color: #fecaca;
+    }
+
+    .bottom-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-row-main {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row-sub {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-cosmic {
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+    }
+
+    .btn-cosmic:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-random {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .btn-random:hover {
+      background: rgba(51, 65, 85, 0.9);
+    }
+
+    .btn-copy {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .btn-copy:hover {
+      background: rgba(52, 211, 153, 0.22);
+    }
+
+    .btn-reset {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .btn-reset:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.18);
+    }
+
     .toast {
-      text-align: center; font-size: 12px; color: #4ade80;
-      height: 18px; margin-top: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ok);
+      min-height: 20px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>Generator 4D Kosmik &amp; Kalkulator</h1>
-      <div style="font-size:11px;color:var(--muted)" id="clock">Memuat waktu...</div>
+      <div class="brand-row">
+        <h1>Astro Entropy</h1>
+        <span class="live-pill"><span class="live-dot"></span>LIVE EPHEMERIS</span>
+      </div>
+      <div class="clock" id="clock">Memuat telemetri...</div>
       <div class="telemetry" id="telemetry"></div>
     </header>
 
-    <div class="controls">
-      <button class="btn-cosmic" onclick="generateCosmic()">Generate Kosmik</button>
-      <button class="btn-random" onclick="generateRandom()">Acak Murni (CSPRNG)</button>
-    </div>
-
     <div class="opt-bar">
       <label>
-        <input type="checkbox" id="unique2d" checked onchange="validateAndCalc()">
-        Kunci 2D Belakang Anti-Kembar (10% Max)
+        <input type="checkbox" id="uniqueTail" checked onchange="validateRows()">
+        Unik 2 Digit Akhir (Cadangan Planet)
       </label>
-    </div>
-
-    <div class="grid-head">
-      <div>#</div>
-      <div>Nomor 4D</div>
-      <div>
-        <div style="margin-bottom:3px">4D (rb)</div>
-        <input type="number" min="0" placeholder="Auto" oninput="autoBet('b4', this.value)">
-      </div>
-      <div>
-        <div style="margin-bottom:3px">3D (rb)</div>
-        <input type="number" min="0" placeholder="Auto" oninput="autoBet('b3', this.value)">
-      </div>
-      <div>
-        <div style="margin-bottom:3px">2D (rb)</div>
-        <input type="number" min="0" placeholder="Auto" oninput="autoBet('b2', this.value)">
-      </div>
+      <span class="status-chip status-ok" id="uniqueStatus">10/10 Unik</span>
     </div>
 
     <div class="rows" id="rowsContainer"></div>
 
-    <div class="summary">
-      <div class="sum-row">
-        <span>Status Keunikan 2D:</span>
-        <span id="uniqueStatus">-</span>
+    <div class="bottom-controls">
+      <div class="btn-row-main">
+        <button class="btn-cosmic" onclick="generateCosmic()">Generate Kosmik</button>
+        <button class="btn-random" onclick="generateRandom()">Acak Murni</button>
       </div>
-      <div class="sum-row">
-        <span>Estimasi 1x Tembus 2D (x90):</span>
-        <span id="win2d">Rp0</span>
-      </div>
-      <div class="sum-row">
-        <span>Estimasi 1x Tembus 3D (x900):</span>
-        <span id="win3d">Rp0</span>
-      </div>
-      <div class="sum-row">
-        <span>Estimasi 1x Tembus 4D (x9.000):</span>
-        <span id="win4d">Rp0</span>
-      </div>
-      <div class="sum-row sum-total">
-        <span>Total Modal (FULL):</span>
-        <span id="totalModal">Rp0</span>
+      <div class="btn-row-sub">
+        <button class="btn-copy" onclick="copyNumbers()">Salin 10 Output</button>
+        <button class="btn-reset" onclick="resetAll()">Reset</button>
       </div>
     </div>
 
-    <div class="actions">
-      <button class="btn-copy" onclick="copyNumbers()">Salin 10 Nomor</button>
-      <button class="btn-reset" onclick="resetAll()">Hapus</button>
-    </div>
     <div class="toast" id="toast"></div>
   </div>
 
   <script>
     const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
     const mod360 = x => ((x % 360) + 360) % 360;
     const pad4 = n => String(Math.abs(Math.floor(n)) % 10000).padStart(4, '0');
-    const fmtRp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
 
-    // Hitung parameter astronomi real-time berdasarkan Julian Date
+    // Kalkulasi posisi benda langit real-time (epoch J2000.0)
     function getAstronomyData(now = new Date()) {
       const jd = (now.getTime() / 86400000) + 2440587.5;
-      const d = jd - 2451545.0; // Hari sejak J2000.0
+      const d = jd - 2451545.0;
 
       // Matahari
       const Ms = mod360(357.5291 + 0.98560028 * d);
       const Ls = mod360(280.460 + 0.9856474 * d);
       const lambdaS = mod360(Ls + 1.915 * Math.sin(Ms * DEG) + 0.020 * Math.sin(2 * Ms * DEG));
+      const eps = 23.4393 - 0.0000004 * d; // Kemiringan sumbu Bumi
+      const sunRA = mod360(Math.atan2(Math.cos(eps * DEG) * Math.sin(lambdaS * DEG), Math.cos(lambdaS * DEG)) * RAD);
+      const sunDec = Math.asin(Math.sin(eps * DEG) * Math.sin(lambdaS * DEG)) * RAD;
       const sunAU = 1.00014 - 0.01671 * Math.cos(Ms * DEG) - 0.00014 * Math.cos(2 * Ms * DEG);
-      const sunKm = sunAU * 149.59787; // juta km
+      const sunKm = sunAU * 149.59787;
 
       // Bulan
       const Lm = mod360(218.316 + 13.176396 * d);
       const Mm = mod360(134.963 + 13.064993 * d);
+      const Fm = mod360(93.272 + 13.229350 * d);
+      const lunarNode = mod360(125.0445 - 0.05295377 * d);
       const elong = mod360(Lm - Ls);
       const moonIllum = ((1 - Math.cos(elong * DEG)) / 2) * 100;
-      const moonKm = 385001 - 20905 * Math.cos(Mm * DEG)
-                   - 3699 * Math.cos((2 * elong - Mm) * DEG)
-                   - 2956 * Math.cos(2 * elong * DEG);
+      const moonKm = 385001
+        - 20905 * Math.cos(Mm * DEG)
+        - 3699 * Math.cos((2 * elong - Mm) * DEG)
+        - 2956 * Math.cos(2 * elong * DEG);
+      const moonLon = mod360(Lm + 6.289 * Math.sin(Mm * DEG));
 
-      // Waktu Sidereal Greenwich (GMST) & Bujur Planet (rata-rata J2000)
+      // Rotasi Bumi & Planet Tata Surya
       const gmst = mod360(280.46061837 + 360.98564736629 * d);
+      const mercury = mod360(252.2509 + 4.09233445 * d);
       const venus = mod360(181.9798 + 1.60213034 * d);
       const mars = mod360(355.4330 + 0.52403295 * d);
       const jupiter = mod360(34.3515 + 0.08309121 * d);
       const saturn = mod360(50.0774 + 0.03345965 * d);
+      const uranus = mod360(314.0550 + 0.01173129 * d);
+      const neptune = mod360(304.3487 + 0.00598103 * d);
+      const pluto = mod360(238.9288 + 0.00397557 * d);
 
-      return { jd, sunKm, lambdaS, moonKm, moonIllum, elong, gmst, venus, mars, jupiter, saturn };
+      return {
+        jd, d, sunKm, lambdaS, Ms, eps, sunRA, sunDec,
+        moonKm, moonIllum, elong, moonLon, Mm, Fm, lunarNode,
+        gmst, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto
+      };
     }
 
     function updateTelemetry() {
@@ -215,161 +464,202 @@
       document.getElementById('clock').textContent = now.toLocaleString('id-ID', {
         weekday: 'long', day: 'numeric', month: 'short', year: 'numeric',
         hour: '2-digit', minute: '2-digit', second: '2-digit'
-      });
+      }) + ' WIB';
+
       document.getElementById('telemetry').innerHTML = `
-        <div>Bulan–Bumi: <b>${Math.round(a.moonKm).toLocaleString('id-ID')} km</b></div>
-        <div>Bumi–Matahari: <b>${a.sunKm.toFixed(2)} jt km</b></div>
-        <div>Cahaya Bulan: <b>${a.moonIllum.toFixed(2)}%</b></div>
-        <div>Sudut Elongasi: <b>${a.elong.toFixed(2)}°</b></div>
+        <div class="tel-item">
+          <span class="tel-label">Jarak Bulan–Bumi</span>
+          <span class="tel-val">${Math.round(a.moonKm).toLocaleString('id-ID')} km</span>
+        </div>
+        <div class="tel-item">
+          <span class="tel-label">Bumi–Matahari</span>
+          <span class="tel-val">${a.sunKm.toFixed(2)} jt km</span>
+        </div>
+        <div class="tel-item">
+          <span class="tel-label">Iluminasi Bulan</span>
+          <span class="tel-val">${a.moonIllum.toFixed(2)}%</span>
+        </div>
+        <div class="tel-item">
+          <span class="tel-label">Sudut Elongasi</span>
+          <span class="tel-val">${a.elong.toFixed(2)}°</span>
+        </div>
       `;
     }
 
-    // Bangun 10 baris input
+    // Bangun 10 baris tampilan
     const container = document.getElementById('rowsContainer');
     for (let i = 0; i < 10; i++) {
       container.innerHTML += `
-        <div class="row-wrap">
-          <div class="row-item">
-            <div class="row-num">${i + 1}</div>
-            <input type="text" inputmode="numeric" maxlength="4" id="n${i}" placeholder="0000" oninput="cleanNum(this)">
-            <input type="number" min="0" id="b4_${i}" value="1" oninput="validateAndCalc()">
-            <input type="number" min="0" id="b3_${i}" value="1" oninput="validateAndCalc()">
-            <input type="number" min="0" id="b2_${i}" value="1" oninput="validateAndCalc()">
+        <div class="row-card" id="card${i}">
+          <div class="row-idx">${i + 1}</div>
+          <div class="row-meta">
+            <div class="row-source" id="src${i}">Menunggu sinyal...</div>
+            <div class="row-detail" id="det${i}">Siap di-generate</div>
           </div>
-          <div class="cosmic-note" id="note${i}">Siap di-generate atau ketik manual</div>
+          <input class="num-input" type="text" inputmode="numeric" maxlength="4" id="n${i}" placeholder="0000" oninput="cleanNum(this)">
         </div>
       `;
     }
 
     function cleanNum(el) {
       el.value = el.value.replace(/\D/g, '').slice(0, 4);
-      validateAndCalc();
-    }
-
-    function autoBet(prefix, val) {
-      for (let i = 0; i < 10; i++) {
-        document.getElementById(`${prefix}_${i}`).value = val;
-      }
-      validateAndCalc();
-    }
-
-    // Pastikan 4D & 2D belakang unik jika opsi aktif
-    function enforceUnique(candidates) {
-      const lock2D = document.getElementById('unique2d').checked;
-      const used4D = new Set();
-      const used2D = new Set();
-
-      return candidates.map(item => {
-        let num = parseInt(item.code, 10);
-        let shifted = false;
-        while (
-          used4D.has(pad4(num)) ||
-          (lock2D && used2D.has(pad4(num).slice(2)))
-        ) {
-          num = (num + 1) % 10000;
-          shifted = true;
-        }
-        const finalCode = pad4(num);
-        used4D.add(finalCode);
-        used2D.add(finalCode.slice(2));
-        return {
-          code: finalCode,
-          note: shifted ? `${item.note} (geser anti-kembar)` : item.note
-        };
-      });
+      validateRows();
     }
 
     function generateCosmic() {
       const a = getAstronomyData(new Date());
-      const raw = [
-        { code: pad4(a.moonKm / 100), note: `Jarak Bulan–Bumi (${Math.round(a.moonKm).toLocaleString('id-ID')} km)` },
-        { code: pad4(a.sunKm * 10), note: `Jarak Bumi–Matahari (${a.sunKm.toFixed(2)} jt km)` },
-        { code: pad4(a.moonIllum * 100), note: `Cahaya Bulan (${a.moonIllum.toFixed(2)}%)` },
-        { code: pad4(a.elong * 10), note: `Sudut Bulan–Matahari (${a.elong.toFixed(2)}°)` },
-        { code: pad4(a.lambdaS * 10), note: `Bujur Ekliptika Matahari (${a.lambdaS.toFixed(2)}°)` },
-        { code: pad4(a.gmst * 10), note: `Rotasi Sidereal Bumi / GMST (${a.gmst.toFixed(2)}°)` },
-        { code: pad4(a.venus * 10), note: `Posisi Orbit Venus (${a.venus.toFixed(2)}°)` },
-        { code: pad4(a.mars * 10), note: `Posisi Orbit Mars (${a.mars.toFixed(2)}°)` },
-        { code: pad4(a.jupiter * 10), note: `Posisi Orbit Jupiter (${a.jupiter.toFixed(2)}°)` },
-        { code: pad4((a.jd % 1) * 10000), note: `Fraksi Julian Date (${(a.jd % 1).toFixed(4)})` }
+      const lockTail = document.getElementById('uniqueTail').checked;
+
+      // 10 Parameter Utama
+      const primaryPool = [
+        { code: pad4(a.moonKm / 100), src: 'Jarak Bulan–Bumi', det: `${Math.round(a.moonKm).toLocaleString('id-ID')} km` },
+        { code: pad4(a.sunKm * 10), src: 'Jarak Bumi–Matahari', det: `${a.sunKm.toFixed(3)} jt km` },
+        { code: pad4(a.moonIllum * 100), src: 'Iluminasi Bulan', det: `${a.moonIllum.toFixed(2)}% cahaya` },
+        { code: pad4(a.elong * 10), src: 'Elongasi Bulan–Matahari', det: `Sudut ${a.elong.toFixed(2)}°` },
+        { code: pad4(a.lambdaS * 10), src: 'Bujur Ekliptika Matahari', det: `${a.lambdaS.toFixed(2)}°` },
+        { code: pad4(a.gmst * 10), src: 'Rotasi Sidereal (GMST)', det: `${a.gmst.toFixed(2)}°` },
+        { code: pad4(a.venus * 10), src: 'Orbit Venus', det: `Bujur ${a.venus.toFixed(2)}°` },
+        { code: pad4(a.mars * 10), src: 'Orbit Mars', det: `Bujur ${a.mars.toFixed(2)}°` },
+        { code: pad4(a.jupiter * 10), src: 'Orbit Jupiter', det: `Bujur ${a.jupiter.toFixed(2)}°` },
+        { code: pad4((a.jd % 1) * 10000), src: 'Fraksi Julian Date', det: `JD ${a.jd.toFixed(4)}` }
       ];
 
-      const result = enforceUnique(raw);
-      result.forEach((item, i) => {
-        document.getElementById(`n${i}`).value = item.code;
-        document.getElementById(`note${i}`).textContent = item.note;
+      // Daftar Cadangan Planet & Benda Langit (murni, tanpa geser +1)
+      const backupPool = [
+        { code: pad4(a.mercury * 10), src: 'Orbit Merkurius', det: `Bujur ${a.mercury.toFixed(2)}°` },
+        { code: pad4(a.saturn * 10), src: 'Orbit Saturnus', det: `Bujur ${a.saturn.toFixed(2)}°` },
+        { code: pad4(a.uranus * 10), src: 'Orbit Uranus', det: `Bujur ${a.uranus.toFixed(2)}°` },
+        { code: pad4(a.neptune * 10), src: 'Orbit Neptunus', det: `Bujur ${a.neptune.toFixed(2)}°` },
+        { code: pad4(a.pluto * 10), src: 'Orbit Pluto', det: `Bujur ${a.pluto.toFixed(2)}°` },
+        { code: pad4(a.moonLon * 10), src: 'Bujur Ekliptika Bulan', det: `${a.moonLon.toFixed(2)}°` },
+        { code: pad4(a.lunarNode * 10), src: 'Simpul Orbit Bulan', det: `Node ${a.lunarNode.toFixed(2)}°` },
+        { code: pad4(a.sunRA * 10), src: 'Asensio Rekta Matahari', det: `RA ${a.sunRA.toFixed(2)}°` },
+        { code: pad4((a.sunDec + 90) * 100), src: 'Deklinasi Matahari', det: `${a.sunDec.toFixed(2)}°` },
+        { code: pad4(a.Mm * 10), src: 'Anomali Orbit Bulan', det: `${a.Mm.toFixed(2)}°` },
+        { code: pad4(a.Ms * 10), src: 'Anomali Orbit Bumi', det: `${a.Ms.toFixed(2)}°` },
+        { code: pad4(a.Fm * 10), src: 'Argumen Lintang Bulan', det: `${a.Fm.toFixed(2)}°` },
+        { code: pad4(mod360(a.venus - a.mars) * 10), src: 'Sudut Venus–Mars', det: `Separasi ${mod360(a.venus - a.mars).toFixed(2)}°` },
+        { code: pad4(mod360(a.jupiter - a.saturn) * 10), src: 'Sudut Jupiter–Saturnus', det: `Separasi ${mod360(a.jupiter - a.saturn).toFixed(2)}°` },
+        { code: pad4(mod360(a.mercury - a.venus) * 10), src: 'Sudut Merkurius–Venus', det: `Separasi ${mod360(a.mercury - a.venus).toFixed(2)}°` },
+        { code: pad4(mod360(a.mars - a.jupiter) * 10), src: 'Sudut Mars–Jupiter', det: `Separasi ${mod360(a.mars - a.jupiter).toFixed(2)}°` },
+        { code: pad4(a.eps * 100), src: 'Kemiringan Sumbu Bumi', det: `Obliquity ${a.eps.toFixed(4)}°` },
+        { code: pad4((a.jd % 0.1) * 100000), src: 'Sub-Fraksi Julian', det: `Mikro-detik kosmik` }
+      ];
+
+      const used4 = new Set();
+      const usedTail = new Set();
+      let backupIdx = 0;
+
+      const isValid = (code) => {
+        if (used4.has(code)) return false;
+        if (lockTail && usedTail.has(code.slice(2))) return false;
+        return true;
+      };
+
+      const finalRows = primaryPool.map(item => {
+        if (isValid(item.code)) {
+          used4.add(item.code);
+          usedTail.add(item.code.slice(2));
+          return { ...item, isBackup: false };
+        }
+
+        // Cari dari cadangan planet murni
+        while (backupIdx < backupPool.length) {
+          const cand = backupPool[backupIdx++];
+          if (isValid(cand.code)) {
+            used4.add(cand.code);
+            usedTail.add(cand.code.slice(2));
+            return { ...cand, isBackup: true };
+          }
+        }
+
+        // Fallback darurat hanya jika semua 28 parameter kosmik habis
+        const buf = new Uint32Array(1);
+        let fallbackCode;
+        do {
+          crypto.getRandomValues(buf);
+          fallbackCode = pad4(buf[0] % 10000);
+        } while (!isValid(fallbackCode));
+        used4.add(fallbackCode);
+        usedTail.add(fallbackCode.slice(2));
+        return { code: fallbackCode, src: 'Entropi Kuantum', det: 'Cadangan CSPRNG', isBackup: true };
       });
-      validateAndCalc();
+
+      finalRows.forEach((item, i) => {
+        document.getElementById(`n${i}`).value = item.code;
+        document.getElementById(`src${i}`).innerHTML = item.isBackup
+          ? `<span class="backup-tag">Cadangan</span>${item.src}`
+          : item.src;
+        document.getElementById(`det${i}`).textContent = item.det;
+      });
+
+      validateRows();
     }
 
     function generateRandom() {
-      const buf = new Uint32Array(10);
-      crypto.getRandomValues(buf);
-      const raw = Array.from(buf).map((v, i) => ({
-        code: pad4(v % 10000),
-        note: `Acak murni CSPRNG #${i + 1}`
-      }));
-
-      const result = enforceUnique(raw);
-      result.forEach((item, i) => {
-        document.getElementById(`n${i}`).value = item.code;
-        document.getElementById(`note${i}`).textContent = item.note;
-      });
-      validateAndCalc();
-    }
-
-    function validateAndCalc() {
-      const lock2D = document.getElementById('unique2d').checked;
-      const count4D = {}, count2D = {};
-      const nums = [];
-      let totalModal = 0, max4 = 0, max3 = 0, max2 = 0;
+      const lockTail = document.getElementById('uniqueTail').checked;
+      const used4 = new Set();
+      const usedTail = new Set();
+      const buf = new Uint32Array(1);
 
       for (let i = 0; i < 10; i++) {
-        const val = document.getElementById(`n${i}`).value;
-        nums.push(val);
-        if (val.length === 4) {
-          count4D[val] = (count4D[val] || 0) + 1;
-          const tail = val.slice(2);
-          count2D[tail] = (count2D[tail] || 0) + 1;
+        let code;
+        do {
+          crypto.getRandomValues(buf);
+          code = pad4(buf[0] % 10000);
+        } while (used4.has(code) || (lockTail && usedTail.has(code.slice(2))));
 
-          const b4 = Number(document.getElementById(`b4_${i}`).value) || 0;
-          const b3 = Number(document.getElementById(`b3_${i}`).value) || 0;
-          const b2 = Number(document.getElementById(`b2_${i}`).value) || 0;
-          totalModal += (b4 + b3 + b2) * 1000;
-          max4 = Math.max(max4, b4 * 1000);
-          max3 = Math.max(max3, b3 * 1000);
-          max2 = Math.max(max2, b2 * 1000);
+        used4.add(code);
+        usedTail.add(code.slice(2));
+
+        document.getElementById(`n${i}`).value = code;
+        document.getElementById(`src${i}`).textContent = `Entropi Kriptografi #${i + 1}`;
+        document.getElementById(`det${i}`).textContent = 'Web Crypto CSPRNG (Acak Murni)';
+      }
+
+      validateRows();
+    }
+
+    function validateRows() {
+      const lockTail = document.getElementById('uniqueTail').checked;
+      const count4 = {}, countTail = {};
+      const vals = [];
+
+      for (let i = 0; i < 10; i++) {
+        const v = document.getElementById(`n${i}`).value;
+        vals.push(v);
+        if (v.length === 4) {
+          count4[v] = (count4[v] || 0) + 1;
+          const tail = v.slice(2);
+          countTail[tail] = (countTail[tail] || 0) + 1;
         }
       }
 
       let dupFound = false;
       for (let i = 0; i < 10; i++) {
         const el = document.getElementById(`n${i}`);
-        const val = nums[i];
-        const isDup = val.length === 4 && (
-          count4D[val] > 1 || (lock2D && count2D[val.slice(2)] > 1)
+        const card = document.getElementById(`card${i}`);
+        const v = vals[i];
+        const isDup = v.length === 4 && (
+          count4[v] > 1 || (lockTail && countTail[v.slice(2)] > 1)
         );
         el.classList.toggle('dup', isDup);
+        card.classList.toggle('dup-card', isDup);
         if (isDup) dupFound = true;
       }
 
-      const unique2DCount = Object.keys(count2D).length;
+      const uniqueCount = Object.keys(countTail).length;
       const statusEl = document.getElementById('uniqueStatus');
-      if (unique2DCount === 0) {
-        statusEl.textContent = 'Belum ada nomor';
-        statusEl.className = '';
+      if (uniqueCount === 0) {
+        statusEl.textContent = 'Kosong';
+        statusEl.className = 'status-chip status-warn';
       } else if (dupFound) {
-        statusEl.textContent = `${unique2DCount}/10 Unik (Ada Kembar!)`;
-        statusEl.className = 'badge-warn';
+        statusEl.textContent = `${uniqueCount}/10 (Duplikat)`;
+        statusEl.className = 'status-chip status-warn';
       } else {
-        statusEl.textContent = `${unique2DCount}/10 Unik (Peluang 2D: ${unique2DCount}%)`;
-        statusEl.className = 'badge-ok';
+        statusEl.textContent = `${uniqueCount}/10 Unik`;
+        statusEl.className = 'status-chip status-ok';
       }
-
-      document.getElementById('totalModal').textContent = fmtRp(totalModal);
-      document.getElementById('win2d').textContent = fmtRp(max2 * 90);
-      document.getElementById('win3d').textContent = fmtRp(max3 * 900);
-      document.getElementById('win4d').textContent = fmtRp(max4 * 9000);
     }
 
     function copyNumbers() {
@@ -381,16 +671,17 @@
       if (!list.length) return;
       navigator.clipboard.writeText(list.join('\n'));
       const t = document.getElementById('toast');
-      t.textContent = '10 nomor berhasil disalin!';
-      setTimeout(() => t.textContent = '', 2000);
+      t.textContent = '10 output berhasil disalin ke clipboard.';
+      setTimeout(() => t.textContent = '', 2200);
     }
 
     function resetAll() {
       for (let i = 0; i < 10; i++) {
         document.getElementById(`n${i}`).value = '';
-        document.getElementById(`note${i}`).textContent = 'Siap di-generate atau ketik manual';
+        document.getElementById(`src${i}`).textContent = 'Siap menerima input';
+        document.getElementById(`det${i}`).textContent = 'Ketik manual atau tekan Generate';
       }
-      validateAndCalc();
+      validateRows();
     }
 
     updateTelemetry();
