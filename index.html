@@ -3,95 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Astro Entropy</title>
+  <title>Astro Entropy — Topocentric Ephemeris Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #070b14;
-      --card-bg: rgba(17, 24, 39, 0.75);
-      --row-bg: rgba(23, 32, 51, 0.65);
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-soft: #151e2e;
+      --surface-input: #0a0e17;
       --border: rgba(148, 163, 184, 0.14);
-      --border-glow: rgba(99, 102, 241, 0.4);
-      --accent-1: #38bdf8;
-      --accent-2: #818cf8;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --accent-gold: #d4b483;
+      --text: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
       --ok: #34d399;
       --warn: #f87171;
     }
 
     * {
       box-sizing: border-box;
-      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
     body {
       margin: 0;
-      padding: 16px 14px 34px;
+      padding: 20px 14px 40px;
       min-height: 100vh;
-      background-color: var(--bg-deep);
+      background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.15), transparent 40%),
-        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.16), transparent 45%),
-        radial-gradient(circle at 50% 96%, rgba(56, 189, 248, 0.08), transparent 50%);
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(96, 165, 250, 0.10), transparent),
+        radial-gradient(ellipse 60% 30% at 90% 100%, rgba(212, 180, 131, 0.06), transparent);
       color: var(--text);
       display: flex;
       justify-content: center;
+      line-height: 1.5;
     }
 
     .app {
       width: 100%;
-      max-width: 470px;
+      max-width: 480px;
     }
 
-    header {
-      background: var(--card-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 18px;
       margin-bottom: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    h1 {
+    .brand-title h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: -0.3px;
-      background: linear-gradient(135deg, #e0f2fe 0%, var(--accent-1) 45%, var(--accent-2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .mode-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
-      color: var(--accent-1);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 3px 9px;
+      letter-spacing: 0.4px;
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
     }
 
     .mode-pill.locked {
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.16);
-      border-color: rgba(139, 92, 246, 0.35);
+      color: var(--accent-gold);
+      background: rgba(212, 180, 131, 0.12);
+      border-color: rgba(212, 180, 131, 0.3);
     }
 
     .live-dot {
@@ -99,57 +105,60 @@
       height: 6px;
       border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 8px currentColor;
     }
 
     .section-label {
       font-size: 10.5px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text-secondary);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 6px;
+      letter-spacing: 0.7px;
+      margin-bottom: 7px;
     }
 
     .city-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .city-btn {
-      padding: 7px 4px;
+      padding: 8px 4px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.65);
-      color: var(--muted);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
+    }
+
+    .city-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
     }
 
     .city-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.28));
-      border-color: var(--accent-1);
+      background: var(--accent-soft);
+      border-color: var(--accent);
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
     }
 
     .time-panel {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1.15fr 0.95fr auto;
       gap: 6px;
       margin-bottom: 8px;
     }
 
     .time-input {
       width: 100%;
-      padding: 7px 8px;
+      padding: 8px 9px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(7, 11, 20, 0.8);
+      border: 1px solid var(--border);
+      background: var(--surface-input);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
@@ -158,70 +167,81 @@
     }
 
     .time-input:focus {
-      border-color: var(--accent-1);
+      border-color: var(--accent);
     }
 
     .btn-now {
-      padding: 7px 10px;
+      padding: 8px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent-1);
-      font-size: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-now:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .quick-times {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
     .qt-chip {
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      background: rgba(15, 23, 42, 0.6);
-      color: var(--muted);
+      border: 1px solid var(--border);
+      background: var(--surface-input);
+      color: var(--text-secondary);
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .qt-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
     }
 
     .qt-chip.active {
-      border-color: var(--accent-2);
-      background: rgba(129, 140, 248, 0.2);
-      color: #e0e7ff;
+      border-color: var(--accent-gold);
+      background: rgba(212, 180, 131, 0.14);
+      color: var(--accent-gold);
     }
 
     .telemetry {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      padding-top: 10px;
+      gap: 8px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
     .tel-item {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.08);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 9px;
+      padding: 8px 10px;
     }
 
     .tel-label {
-      font-size: 9.5px;
-      color: var(--muted);
+      font-size: 10px;
+      color: var(--text-muted);
       display: block;
-      margin-bottom: 1px;
+      margin-bottom: 2px;
     }
 
     .tel-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text);
     }
@@ -230,14 +250,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
+      gap: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 13px;
+      padding: 11px 14px;
       margin-bottom: 12px;
-      font-size: 11.5px;
+      font-size: 12px;
     }
 
     .opt-bar label {
@@ -252,7 +271,7 @@
     .opt-bar input[type="checkbox"] {
       width: 15px;
       height: 15px;
-      accent-color: var(--accent-2);
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
@@ -266,51 +285,52 @@
 
     .status-ok {
       color: var(--ok);
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.25);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.24);
     }
 
     .status-warn {
       color: var(--warn);
-      background: rgba(248, 113, 113, 0.12);
-      border: 1px solid rgba(248, 113, 113, 0.28);
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.25);
     }
 
     .rows {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 16px;
     }
 
     .row-card {
       display: grid;
-      grid-template-columns: 26px 1fr 94px;
+      grid-template-columns: 28px 1fr 94px;
       align-items: center;
       gap: 10px;
-      background: var(--row-bg);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 11px;
-      transition: border-color 0.2s ease;
+      border-radius: 13px;
+      padding: 10px 12px;
+      transition: border-color 0.18s ease;
     }
 
     .row-card:focus-within {
-      border-color: var(--border-glow);
+      border-color: var(--accent);
     }
 
     .row-card.dup-card {
-      border-color: rgba(248, 113, 113, 0.65);
-      background: rgba(127, 29, 29, 0.22);
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.16);
     }
 
     .row-idx {
-      width: 25px;
-      height: 25px;
+      width: 26px;
+      height: 26px;
       border-radius: 8px;
-      background: rgba(148, 163, 184, 0.1);
-      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 600;
       display: flex;
@@ -323,7 +343,7 @@
     }
 
     .row-source {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
       white-space: nowrap;
@@ -332,8 +352,8 @@
     }
 
     .row-detail {
-      font-size: 10px;
-      color: var(--muted);
+      font-size: 10.5px;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -343,22 +363,22 @@
       display: inline-block;
       font-size: 9px;
       font-weight: 600;
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.18);
-      border: 1px solid rgba(139, 92, 246, 0.32);
-      padding: 1px 5px;
+      color: var(--accent-gold);
+      background: rgba(212, 180, 131, 0.14);
+      border: 1px solid rgba(212, 180, 131, 0.3);
+      padding: 1px 6px;
       border-radius: 5px;
-      margin-right: 4px;
+      margin-right: 5px;
       vertical-align: middle;
     }
 
     .num-input {
       width: 100%;
-      padding: 8px 5px;
+      padding: 8px 6px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(7, 11, 20, 0.8);
-      color: #e0f2fe;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-input);
+      color: var(--text);
       font-family: 'JetBrains Mono', monospace;
       font-size: 16.5px;
       font-weight: 700;
@@ -368,8 +388,8 @@
     }
 
     .num-input:focus {
-      border-color: var(--accent-1);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
     }
 
     .num-input.dup {
@@ -380,57 +400,75 @@
     .bottom-controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+      margin-bottom: 10px;
     }
 
     .btn-row-main {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 9px;
     }
 
     .btn-row-sub {
       display: grid;
       grid-template-columns: 2fr 1fr;
-      gap: 10px;
+      gap: 9px;
     }
 
     button.act-btn {
       border: none;
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 12px 14px;
       font-weight: 600;
       font-size: 13px;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.2s ease;
+      transition: transform 0.12s ease, opacity 0.18s ease, background 0.18s ease;
     }
 
     button.act-btn:active {
-      transform: scale(0.98);
+      transform: scale(0.985);
     }
 
     .btn-cosmic {
-      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      background: #2563eb;
       color: #ffffff;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-cosmic:hover {
+      background: #3b82f6;
     }
 
     .btn-random {
-      background: rgba(30, 41, 59, 0.9);
+      background: var(--surface-soft);
       color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-random:hover {
+      border-color: var(--accent);
     }
 
     .btn-copy {
-      background: rgba(52, 211, 153, 0.14);
+      background: rgba(52, 211, 153, 0.12);
       color: var(--ok);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .btn-copy:hover {
+      background: rgba(52, 211, 153, 0.18);
     }
 
     .btn-reset {
-      background: rgba(148, 163, 184, 0.1);
-      color: var(--muted);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
     }
 
     .toast {
@@ -439,15 +477,105 @@
       font-weight: 500;
       color: var(--ok);
       min-height: 20px;
-      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Panel Penjelasan Perhitungan */
+    .explain-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .explain-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .explain-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .explain-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .explain-intro {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .explain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .exp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .exp-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .exp-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .exp-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .exp-note {
+      font-size: 10.5px;
+      color: var(--accent-gold);
+      margin-top: 3px;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
+    <header class="card">
       <div class="brand-row">
-        <h1>Astro Entropy</h1>
+        <div class="brand-title">
+          <h1>Astro Entropy</h1>
+          <div class="brand-sub">Topocentric Ephemeris &amp; Numeric Synthesizer</div>
+        </div>
         <span class="mode-pill" id="modePill" onclick="setLiveMode()">
           <span class="live-dot"></span><span id="modeText">LIVE</span>
         </span>
@@ -489,6 +617,17 @@
     </div>
 
     <div class="toast" id="toast"></div>
+
+    <section class="explain-card">
+      <div class="explain-header">
+        <h2 class="explain-title">Penjelasan Perhitungan Output</h2>
+        <span class="explain-badge" id="explainModeBadge">J2000.0</span>
+      </div>
+      <p class="explain-intro" id="explainIntro">
+        Setiap angka 4 digit diturunkan secara deterministik dari posisi astronomi lokal terhadap koordinat kota dan waktu target menggunakan standar kalender Julian Date (epoch J2000.0), kemudian dinormalisasi menjadi 4 digit tanpa pembulatan ke atas (floor &amp; modulo 10.000).
+      </p>
+      <div class="explain-list" id="explainList"></div>
+    </section>
   </div>
 
   <script>
@@ -498,13 +637,13 @@
     const mod360 = x => ((x % 360) + 360) % 360;
     const pad4 = n => String(Math.abs(Math.floor(n)) % 10000).padStart(4, '0');
 
-    // 5 Node Lokasi Observatorium dengan Koordinat Asli & Preset Jam (WIB)
+    // 5 Node Lokasi Observatorium dengan Koordinat Geografis & Jadwal WIB
     const CITIES = [
       { id: 'sydney', name: 'Sydney', lat: -33.8688, lon: 151.2093, slots: ['13:50'] },
       { id: 'singapore', name: 'Singapore', lat: 1.3521, lon: 103.8198, slots: ['17:45'] },
       { id: 'hongkong', name: 'Hong Kong', lat: 22.3193, lon: 114.1694, slots: ['23:00'] },
-      { id: 'macau', name: 'Macau', lat: 22.1987, lon: 113.5439, slots: ['13:00', '16:00', '19:00', '22:00', '00:00'] },
-      { id: 'tokyo', name: 'Tokyo', lat: 35.6762, lon: 139.6503, slots: ['17:20', '20:45'] }
+      { id: 'macau', name: 'Macau', lat: 22.1987, lon: 113.5439, slots: ['13:00', '16:00', '19:00', '22:00', '23:00', '00:00'] },
+      { id: 'jakarta', name: 'Jakarta', lat: -6.2088, lon: 106.8456, slots: ['23:30'] }
     ];
 
     let activeCity = CITIES[0];
@@ -521,12 +660,12 @@
       cityGrid.appendChild(btn);
     });
 
-    // Bangun 10 baris
+    // Bangun 10 baris tampilan
     const container = document.getElementById('rowsContainer');
     for (let i = 0; i < 10; i++) {
       container.innerHTML += `
         <div class="row-card" id="card${i}">
-          <div class="row-idx">${i + 1}</div>
+          <div class="row-idx">${String(i + 1).padStart(2, '0')}</div>
           <div class="row-meta">
             <div class="row-source" id="src${i}">Menunggu sinyal...</div>
             <div class="row-detail" id="det${i}">Siap di-generate</div>
@@ -542,7 +681,6 @@
         document.getElementById(`city_${c.id}`).classList.toggle('active', c.id === id);
       });
       renderQuickTimes();
-      // Otomatis set ke jam slot pertama kota tersebut jika tidak sedang mode live
       if (!isLive && activeCity.slots.length > 0) {
         document.getElementById('targetTime').value = activeCity.slots[0];
         highlightQuickTime(activeCity.slots[0]);
@@ -623,11 +761,9 @@
       const dVal = document.getElementById('targetDate').value;
       const tVal = document.getElementById('targetTime').value || '12:00';
       if (!dVal) return new Date();
-      // Asumsikan input dalam waktu lokal WIB (+07:00)
       return new Date(`${dVal}T${tVal}:00+07:00`);
     }
 
-    // Hitung posisi geosentris Merkurius untuk mendeteksi gerak Retrograde sungguhan
     function getMercuryGeoLon(d) {
       const mE = mod360(357.5291 + 0.98560028 * d);
       const lE = mod360(100.46435 + 0.98560910 * d + 1.915 * Math.sin(mE * DEG));
@@ -642,7 +778,6 @@
       return mod360(Math.atan2(y, x) * RAD);
     }
 
-    // Konversi RA/Dec ke Ketinggian (Altitude) & Azimut lokal berdasarkan koordinat kota
     function getLocalAltAz(raDeg, decDeg, latDeg, lstDeg) {
       const H = mod360(lstDeg - raDeg) * DEG;
       const lat = latDeg * DEG;
@@ -653,24 +788,20 @@
       return { alt, az };
     }
 
-    // Mesin Ephemeris Toposentris + Astronacci + Deep Space
     function getAstronomyData(dateObj, city) {
       const jd = (dateObj.getTime() / 86400000) + 2440587.5;
       const d = jd - 2451545.0;
       const eps = 23.4393 - 0.0000004 * d;
 
-      // Waktu Sidereal Greenwich & Lokal Kota (LST)
       const gmst = mod360(280.46061837 + 360.98564736629 * d);
       const lst = mod360(gmst + city.lon);
 
-      // Local Midheaven (MC) & Local Ascendant (ASC) — sangat sensitif terhadap kota & menit
       const mc = mod360(Math.atan2(Math.sin(lst * DEG), Math.cos(lst * DEG) * Math.cos(eps * DEG)) * RAD);
       const asc = mod360(Math.atan2(
         Math.cos(lst * DEG),
         -Math.sin(lst * DEG) * Math.cos(eps * DEG) - Math.tan(city.lat * DEG) * Math.sin(eps * DEG)
       ) * RAD);
 
-      // Matahari
       const Ms = mod360(357.5291 + 0.98560028 * d);
       const Ls = mod360(280.460 + 0.9856474 * d);
       const lambdaS = mod360(Ls + 1.915 * Math.sin(Ms * DEG) + 0.020 * Math.sin(2 * Ms * DEG));
@@ -678,9 +809,8 @@
       const sunDec = Math.asin(Math.sin(eps * DEG) * Math.sin(lambdaS * DEG)) * RAD;
       const sunLocal = getLocalAltAz(sunRA, sunDec, city.lat, lst);
       const sunAU = 1.00014 - 0.01671 * Math.cos(Ms * DEG);
-      const earthSpeed = 29.7847 * Math.sqrt((2 / sunAU) - 1); // km/detik (Vis-viva)
+      const earthSpeed = 29.7847 * Math.sqrt((2 / sunAU) - 1);
 
-      // Bulan
       const Lm = mod360(218.316 + 13.176396 * d);
       const Mm = mod360(134.963 + 13.064993 * d);
       const Fm = mod360(93.272 + 13.229350 * d);
@@ -696,18 +826,16 @@
       const moonLocal = getLocalAltAz(moonRA, moonDec, city.lat, lst);
 
       const elong = mod360(Lm - Ls);
-      const lunarAge = (elong / 360) * 29.530588; // Hari dalam siklus sinodik
+      const lunarAge = (elong / 360) * 29.530588;
       const moonKm = 385001 - 20905 * Math.cos(Mm * DEG) - 3699 * Math.cos((2 * elong - Mm) * DEG);
 
-      // Astronacci: Merkurius Retrograde Speed (derajat/hari)
       const merc1 = getMercuryGeoLon(d);
       const merc2 = getMercuryGeoLon(d + 0.01);
       let mercDiff = merc2 - merc1;
       if (mercDiff > 180) mercDiff -= 360;
       if (mercDiff < -180) mercDiff += 360;
-      const mercSpeed = mercDiff / 0.01; // Negatif = Retrograde!
+      const mercSpeed = mercDiff / 0.01;
 
-      // Planet lain
       const venus = mod360(181.9798 + 1.60213034 * d);
       const mars = mod360(355.4330 + 0.52403295 * d);
       const jupiter = mod360(34.3515 + 0.08309121 * d);
@@ -718,20 +846,12 @@
       const aspectVM = mod360(venus - mars);
       const aspectJS = mod360(jupiter - saturn);
 
-      // Harmonik Fibonacci (Golden Ratio x Local Ascendant & Solar Lon)
       const fibHarmonic = ((asc + lambdaS) * PHI) % 1000;
 
-      // Deep Space: Sagittarius A* (Pusat Galaksi: RA 266.4168°, Dec -29.0078°)
       const sgrA = getLocalAltAz(266.4168, -29.0078, city.lat, lst);
-      // Deep Space: Cygnus X-1 (Lubang Hitam: RA 299.5903°, Dec +35.2016°)
       const cygX1 = getLocalAltAz(299.5903, 35.2016, city.lat, lst);
-      // Deep Space: Bintang Sirius (RA 101.2872°, Dec -16.7161°)
       const sirius = getLocalAltAz(101.2872, -16.7161, city.lat, lst);
-
-      // Deep Space: Voyager 1 (estimasi jarak real-time dalam km)
       const voyagerKm = 25100000000 + (jd - 2461041.5) * 86400 * 16.999;
-
-      // Deep Space: Rotasi Plasma Matahari (Carrington Rotation)
       const carrington = 1690 + (jd - 2444235.34) / 27.2753;
 
       return {
@@ -748,7 +868,7 @@
       const a = getAstronomyData(target, activeCity);
       const latStr = `${Math.abs(activeCity.lat).toFixed(2)}°${activeCity.lat >= 0 ? 'N' : 'S'}`;
       const lonStr = `${Math.abs(activeCity.lon).toFixed(2)}°${activeCity.lon >= 0 ? 'E' : 'W'}`;
-      const retroTag = a.mercSpeed < 0 ? 'RETROGRADE' : 'DIRECT';
+      const retroTag = a.mercSpeed < 0 ? 'RETRO' : 'DIRECT';
 
       document.getElementById('telemetry').innerHTML = `
         <div class="tel-item">
@@ -775,44 +895,109 @@
       validateRows();
     }
 
+    function renderExplanations(rows, meta) {
+      document.getElementById('explainModeBadge').textContent = meta.badge;
+      document.getElementById('explainIntro').textContent = meta.intro;
+
+      const listEl = document.getElementById('explainList');
+      listEl.innerHTML = rows.map((item, idx) => `
+        <div class="exp-item">
+          <div class="exp-top">
+            <span class="exp-name">${String(idx + 1).padStart(2, '0')}. ${item.src}</span>
+            <span class="exp-code">${item.code}</span>
+          </div>
+          <div class="exp-formula">${item.formula}</div>
+          ${item.replacedFrom ? `<div class="exp-note">Pengganti cadangan: menggantikan "${item.replacedFrom}" (${item.replacedCode}) karena 2 digit akhir sudah terpakai.</div>` : ''}
+        </div>
+      `).join('');
+    }
+
     function generateCosmic() {
       const target = getTargetDateObj();
       const a = getAstronomyData(target, activeCity);
       const lockTail = document.getElementById('uniqueTail').checked;
       const cName = activeCity.name;
 
-      // 10 Parameter Utama (Toposentris Kota + Astronacci + Deep Space)
       const primaryPool = [
-        { code: pad4(a.asc * 10), src: `Local Ascendant (${cName})`, det: `Horizon Timur ${a.asc.toFixed(2)}°` },
-        { code: pad4(a.mc * 10), src: `Local Midheaven (${cName})`, det: `Meridian Puncak ${a.mc.toFixed(2)}°` },
-        { code: pad4((a.moonLocal.alt + 90) * 100), src: `Ketinggian Bulan (${cName})`, det: `Alt ${a.moonLocal.alt.toFixed(2)}° | Az ${a.moonLocal.az.toFixed(1)}°` },
-        { code: pad4((a.mercSpeed + 5) * 1000), src: `Indeks Mercury ${a.mercSpeed < 0 ? 'Retrograde' : 'Direct'}`, det: `Laju ${a.mercSpeed.toFixed(3)}°/hari (Astronacci)` },
-        { code: pad4(a.lunarAge * 100), src: 'Siklus Sinodik Bulan', det: `Usia ${a.lunarAge.toFixed(2)} / 29,53 hari` },
-        { code: pad4(a.aspectVM * 10), src: 'Aspek Venus–Mars', det: `Sudut Harmonik ${a.aspectVM.toFixed(2)}°` },
-        { code: pad4(a.fibHarmonic * 10), src: 'Harmonik Fibonacci (φ)', det: `Rasio Emas ${a.fibHarmonic.toFixed(2)}` },
-        { code: pad4(a.sgrA.az * 10), src: `Sagittarius A* (${cName})`, det: `Azimut Pusat Galaksi ${a.sgrA.az.toFixed(2)}°` },
-        { code: pad4((a.voyagerKm / 1000) % 10000), src: 'Jarak Voyager 1', det: `${(a.voyagerKm / 1e9).toFixed(5)} miliar km` },
-        { code: pad4((a.carrington % 1) * 10000), src: 'Rotasi Plasma Matahari', det: `Carrington #${a.carrington.toFixed(4)}` }
+        {
+          code: pad4(a.asc * 10),
+          src: `Local Ascendant (${cName})`,
+          det: `Horizon Timur ${a.asc.toFixed(2)}°`,
+          formula: `floor(${a.asc.toFixed(4)}° × 10) → ${pad4(a.asc * 10)}`
+        },
+        {
+          code: pad4(a.mc * 10),
+          src: `Local Midheaven (${cName})`,
+          det: `Meridian Puncak ${a.mc.toFixed(2)}°`,
+          formula: `floor(${a.mc.toFixed(4)}° × 10) → ${pad4(a.mc * 10)}`
+        },
+        {
+          code: pad4((a.moonLocal.alt + 90) * 100),
+          src: `Ketinggian Bulan (${cName})`,
+          det: `Alt ${a.moonLocal.alt.toFixed(2)}° | Az ${a.moonLocal.az.toFixed(1)}°`,
+          formula: `floor((${a.moonLocal.alt.toFixed(2)}° + 90) × 100) mod 10000 → ${pad4((a.moonLocal.alt + 90) * 100)}`
+        },
+        {
+          code: pad4((a.mercSpeed + 5) * 1000),
+          src: `Indeks Mercury ${a.mercSpeed < 0 ? 'Retrograde' : 'Direct'}`,
+          det: `Laju ${a.mercSpeed.toFixed(3)}°/hari (Astronacci)`,
+          formula: `floor((${a.mercSpeed.toFixed(4)} + 5) × 1000) → ${pad4((a.mercSpeed + 5) * 1000)}`
+        },
+        {
+          code: pad4(a.lunarAge * 100),
+          src: 'Siklus Sinodik Bulan',
+          det: `Usia ${a.lunarAge.toFixed(2)} / 29,53 hari`,
+          formula: `floor(${a.lunarAge.toFixed(4)} hari × 100) → ${pad4(a.lunarAge * 100)}`
+        },
+        {
+          code: pad4(a.aspectVM * 10),
+          src: 'Aspek Venus–Mars',
+          det: `Sudut Harmonik ${a.aspectVM.toFixed(2)}°`,
+          formula: `floor(|Venus - Mars| ${a.aspectVM.toFixed(3)}° × 10) → ${pad4(a.aspectVM * 10)}`
+        },
+        {
+          code: pad4(a.fibHarmonic * 10),
+          src: 'Harmonik Fibonacci (φ)',
+          det: `Rasio Emas ${a.fibHarmonic.toFixed(2)}`,
+          formula: `floor(((ASC + SunLon) × 1.61803) mod 1000 × 10) → ${pad4(a.fibHarmonic * 10)}`
+        },
+        {
+          code: pad4(a.sgrA.az * 10),
+          src: `Sagittarius A* (${cName})`,
+          det: `Azimut Pusat Galaksi ${a.sgrA.az.toFixed(2)}°`,
+          formula: `floor(Azimut Sgr A* ${a.sgrA.az.toFixed(3)}° × 10) → ${pad4(a.sgrA.az * 10)}`
+        },
+        {
+          code: pad4((a.voyagerKm / 1000) % 10000),
+          src: 'Jarak Voyager 1',
+          det: `${(a.voyagerKm / 1e9).toFixed(5)} miliar km`,
+          formula: `floor((${Math.round(a.voyagerKm).toLocaleString('id-ID')} km ÷ 1000) mod 10000) → ${pad4((a.voyagerKm / 1000) % 10000)}`
+        },
+        {
+          code: pad4((a.carrington % 1) * 10000),
+          src: 'Rotasi Plasma Matahari',
+          det: `Carrington #${a.carrington.toFixed(4)}`,
+          formula: `floor(fraksi ${(a.carrington % 1).toFixed(5)} × 10000) → ${pad4((a.carrington % 1) * 10000)}`
+        }
       ];
 
-      // Daftar Cadangan Planet & Deep Space Murni (mengganti penuh baris yang ekornya kembar)
       const backupPool = [
-        { code: pad4(a.sunLocal.az * 10), src: `Azimut Matahari (${cName})`, det: `Az ${a.sunLocal.az.toFixed(2)}° | Alt ${a.sunLocal.alt.toFixed(1)}°` },
-        { code: pad4(a.cygX1.az * 10), src: `Lubang Hitam Cygnus X-1 (${cName})`, det: `Azimut Lokal ${a.cygX1.az.toFixed(2)}°` },
-        { code: pad4(a.sirius.az * 10), src: `Bintang Sirius (${cName})`, det: `Azimut Lokal ${a.sirius.az.toFixed(2)}°` },
-        { code: pad4(a.earthSpeed * 100), src: 'Kecepatan Orbit Bumi', det: `${a.earthSpeed.toFixed(4)} km/detik` },
-        { code: pad4((a.moonDec + 90) * 100), src: 'Deklinasi Bulan', det: `${a.moonDec.toFixed(2)}° (Ekuator Langit)` },
-        { code: pad4(a.aspectJS * 10), src: 'Aspek Jupiter–Saturnus', det: `Separasi ${a.aspectJS.toFixed(2)}°` },
-        { code: pad4(a.saturn * 10), src: 'Orbit Saturnus', det: `Bujur ${a.saturn.toFixed(2)}°` },
-        { code: pad4(a.uranus * 10), src: 'Orbit Uranus', det: `Bujur ${a.uranus.toFixed(2)}°` },
-        { code: pad4(a.neptune * 10), src: 'Orbit Neptunus', det: `Bujur ${a.neptune.toFixed(2)}°` },
-        { code: pad4(a.pluto * 10), src: 'Orbit Pluto', det: `Bujur ${a.pluto.toFixed(2)}°` },
-        { code: pad4(a.lst * 10), src: `Waktu Sidereal (${cName})`, det: `LST ${a.lst.toFixed(2)}°` },
-        { code: pad4(a.moonKm / 100), src: 'Jarak Bulan–Bumi', det: `${Math.round(a.moonKm).toLocaleString('id-ID')} km` },
-        { code: pad4(a.merc1 * 10), src: 'Bujur Geosentris Merkurius', det: `${a.merc1.toFixed(2)}°` },
-        { code: pad4((a.sgrA.alt + 90) * 100), src: `Elevasi Sagittarius A* (${cName})`, det: `Alt ${a.sgrA.alt.toFixed(2)}°` },
-        { code: pad4((a.cygX1.alt + 90) * 100), src: `Elevasi Cygnus X-1 (${cName})`, det: `Alt ${a.cygX1.alt.toFixed(2)}°` },
-        { code: pad4((a.sirius.alt + 90) * 100), src: `Elevasi Sirius (${cName})`, det: `Alt ${a.sirius.alt.toFixed(2)}°` }
+        { code: pad4(a.sunLocal.az * 10), src: `Azimut Matahari (${cName})`, det: `Az ${a.sunLocal.az.toFixed(2)}° | Alt ${a.sunLocal.alt.toFixed(1)}°`, formula: `floor(${a.sunLocal.az.toFixed(3)}° × 10) → ${pad4(a.sunLocal.az * 10)}` },
+        { code: pad4(a.cygX1.az * 10), src: `Lubang Hitam Cygnus X-1 (${cName})`, det: `Azimut Lokal ${a.cygX1.az.toFixed(2)}°`, formula: `floor(${a.cygX1.az.toFixed(3)}° × 10) → ${pad4(a.cygX1.az * 10)}` },
+        { code: pad4(a.sirius.az * 10), src: `Bintang Sirius (${cName})`, det: `Azimut Lokal ${a.sirius.az.toFixed(2)}°`, formula: `floor(${a.sirius.az.toFixed(3)}° × 10) → ${pad4(a.sirius.az * 10)}` },
+        { code: pad4(a.earthSpeed * 100), src: 'Kecepatan Orbit Bumi', det: `${a.earthSpeed.toFixed(4)} km/detik`, formula: `floor(${a.earthSpeed.toFixed(4)} km/s × 100) → ${pad4(a.earthSpeed * 100)}` },
+        { code: pad4((a.moonDec + 90) * 100), src: 'Deklinasi Bulan', det: `${a.moonDec.toFixed(2)}° (Ekuator Langit)`, formula: `floor((${a.moonDec.toFixed(2)}° + 90) × 100) mod 10000 → ${pad4((a.moonDec + 90) * 100)}` },
+        { code: pad4(a.aspectJS * 10), src: 'Aspek Jupiter–Saturnus', det: `Separasi ${a.aspectJS.toFixed(2)}°`, formula: `floor(${a.aspectJS.toFixed(3)}° × 10) → ${pad4(a.aspectJS * 10)}` },
+        { code: pad4(a.saturn * 10), src: 'Orbit Saturnus', det: `Bujur ${a.saturn.toFixed(2)}°`, formula: `floor(${a.saturn.toFixed(3)}° × 10) → ${pad4(a.saturn * 10)}` },
+        { code: pad4(a.uranus * 10), src: 'Orbit Uranus', det: `Bujur ${a.uranus.toFixed(2)}°`, formula: `floor(${a.uranus.toFixed(3)}° × 10) → ${pad4(a.uranus * 10)}` },
+        { code: pad4(a.neptune * 10), src: 'Orbit Neptunus', det: `Bujur ${a.neptune.toFixed(2)}°`, formula: `floor(${a.neptune.toFixed(3)}° × 10) → ${pad4(a.neptune * 10)}` },
+        { code: pad4(a.pluto * 10), src: 'Orbit Pluto', det: `Bujur ${a.pluto.toFixed(2)}°`, formula: `floor(${a.pluto.toFixed(3)}° × 10) → ${pad4(a.pluto * 10)}` },
+        { code: pad4(a.lst * 10), src: `Waktu Sidereal (${cName})`, det: `LST ${a.lst.toFixed(2)}°`, formula: `floor(${a.lst.toFixed(3)}° × 10) → ${pad4(a.lst * 10)}` },
+        { code: pad4(a.moonKm / 100), src: 'Jarak Bulan–Bumi', det: `${Math.round(a.moonKm).toLocaleString('id-ID')} km`, formula: `floor(${Math.round(a.moonKm).toLocaleString('id-ID')} km ÷ 100) → ${pad4(a.moonKm / 100)}` },
+        { code: pad4(a.merc1 * 10), src: 'Bujur Geosentris Merkurius', det: `${a.merc1.toFixed(2)}°`, formula: `floor(${a.merc1.toFixed(3)}° × 10) → ${pad4(a.merc1 * 10)}` },
+        { code: pad4((a.sgrA.alt + 90) * 100), src: `Elevasi Sagittarius A* (${cName})`, det: `Alt ${a.sgrA.alt.toFixed(2)}°`, formula: `floor((${a.sgrA.alt.toFixed(2)}° + 90) × 100) mod 10000 → ${pad4((a.sgrA.alt + 90) * 100)}` },
+        { code: pad4((a.cygX1.alt + 90) * 100), src: `Elevasi Cygnus X-1 (${cName})`, det: `Alt ${a.cygX1.alt.toFixed(2)}°`, formula: `floor((${a.cygX1.alt.toFixed(2)}° + 90) × 100) mod 10000 → ${pad4((a.cygX1.alt + 90) * 100)}` },
+        { code: pad4((a.sirius.alt + 90) * 100), src: `Elevasi Sirius (${cName})`, det: `Alt ${a.sirius.alt.toFixed(2)}°`, formula: `floor((${a.sirius.alt.toFixed(2)}° + 90) × 100) mod 10000 → ${pad4((a.sirius.alt + 90) * 100)}` }
       ];
 
       const used4 = new Set();
@@ -836,7 +1021,7 @@
           if (isValid(cand.code)) {
             used4.add(cand.code);
             usedTail.add(cand.code.slice(2));
-            return { ...cand, isBackup: true };
+            return { ...cand, isBackup: true, replacedFrom: item.src, replacedCode: item.code };
           }
         }
         const buf = new Uint32Array(1);
@@ -847,7 +1032,15 @@
         } while (!isValid(fallbackCode));
         used4.add(fallbackCode);
         usedTail.add(fallbackCode.slice(2));
-        return { code: fallbackCode, src: 'Entropi Kuantum', det: 'Cadangan CSPRNG', isBackup: true };
+        return {
+          code: fallbackCode,
+          src: 'Entropi Kuantum',
+          det: 'Cadangan CSPRNG',
+          formula: `CSPRNG Uint32 mod 10000 → ${fallbackCode}`,
+          isBackup: true,
+          replacedFrom: item.src,
+          replacedCode: item.code
+        };
       });
 
       finalRows.forEach((item, i) => {
@@ -858,6 +1051,15 @@
         document.getElementById(`det${i}`).textContent = item.det;
       });
 
+      const tLabel = isLive
+        ? `Mode LIVE (${target.toLocaleTimeString('id-ID')} WIB)`
+        : `Target ${document.getElementById('targetDate').value} pukul ${document.getElementById('targetTime').value} WIB`;
+
+      renderExplanations(finalRows, {
+        badge: `JD ${a.jd.toFixed(4)}`,
+        intro: `Kalkulasi toposentris untuk ${cName} (${activeCity.lat.toFixed(2)}°, ${activeCity.lon.toFixed(2)}°) pada ${tLabel}. Setiap angka mentah astronomi dikonversi ke 4 digit tanpa modifikasi buatan; jika filter 2 digit akhir aktif dan terjadi tabrakan, seluruh baris digantikan oleh objek cadangan murni.`
+      });
+
       validateRows();
     }
 
@@ -866,12 +1068,14 @@
       const used4 = new Set();
       const usedTail = new Set();
       const buf = new Uint32Array(1);
+      const explainRows = [];
 
       for (let i = 0; i < 10; i++) {
-        let code;
+        let rawInt, code;
         do {
           crypto.getRandomValues(buf);
-          code = pad4(buf[0] % 10000);
+          rawInt = buf[0];
+          code = pad4(rawInt % 10000);
         } while (used4.has(code) || (lockTail && usedTail.has(code.slice(2))));
         used4.add(code);
         usedTail.add(code.slice(2));
@@ -879,7 +1083,19 @@
         document.getElementById(`n${i}`).value = code;
         document.getElementById(`src${i}`).textContent = `Entropi Kriptografi #${i + 1}`;
         document.getElementById(`det${i}`).textContent = 'Web Crypto CSPRNG (Acak Murni)';
+
+        explainRows.push({
+          src: `Entropi Kriptografi #${i + 1}`,
+          code,
+          formula: `Uint32(${rawInt}) mod 10000 → ${code}`
+        });
       }
+
+      renderExplanations(explainRows, {
+        badge: 'CSPRNG',
+        intro: 'Mode Acak Murni menggunakan Web Crypto API (crypto.getRandomValues) yang mengambil sumber entropi perangkat keras/sistem operasi untuk menghasilkan bilangan acak 32-bit, lalu diambil sisa pembagian 10.000 (modulo).'
+      });
+
       validateRows();
     }
 
@@ -945,6 +1161,8 @@
         document.getElementById(`src${i}`).textContent = 'Siap menerima input';
         document.getElementById(`det${i}`).textContent = 'Ketik manual atau tekan Generate';
       }
+      document.getElementById('explainList').innerHTML = '';
+      document.getElementById('explainIntro').textContent = 'Belum ada kalkulasi aktif. Tekan Generate Kosmik atau Acak Murni untuk melihat rincian perhitungannya.';
       validateRows();
     }
 
